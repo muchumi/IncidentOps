@@ -7,7 +7,6 @@ engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
 
-
 """
     Creating session factory.
     sessionmaker creates a real database session that allows us to insert, query, update and delete data.
