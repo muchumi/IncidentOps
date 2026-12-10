@@ -12,4 +12,6 @@ class User(Base):
     
     # User profile picture
     profile_picture=Column(String(255), nullable=True)
+    #User role
+    role=Column(String(20), default="USER", nullable=False)
     
