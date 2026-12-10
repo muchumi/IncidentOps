@@ -11,7 +11,7 @@ from api.auth import SECRET_KEY, ALGORITHM
 #This code receives, verifies and uses that JWT to identify the currently authenticated user
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db))->User:
     # Exception raised when credentials cannot be validated
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -41,3 +41,33 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     if user is None:
         raise credentials_exception
     return user  
+
+# Role-Based Access Control (RBAC)
+def require_roles(*allowed_roles: str):
+
+    def role_checker(
+        current_user: User = Depends(get_current_user)
+    ) -> User:
+
+        user_role = (current_user.role or "").upper()
+        roles = {role.upper() for role in allowed_roles}
+        if user_role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to access this resource."
+            )
+
+        return current_user
+
+    return role_checker
+
+
+# Individual role dependencies
+require_admin = require_roles("ADMIN")
+
+require_it_support = require_roles("IT_SUPPORT")
+
+require_admin_or_it_support = require_roles(
+    "ADMIN",
+    "IT_SUPPORT"
+)
