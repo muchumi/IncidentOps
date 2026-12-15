@@ -29,6 +29,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         # validating if the required claims exists
         if email is None or token_id is None:
             raise credentials_exception
+        
+        if not isinstance(email, str) or not email.strip():
+            raise credentials_exception
+        
+        if not isinstance(token_id, str) or not token_id.strip():
+            raise credentials_exception
     except JWTError:
         raise credentials_exception
     
