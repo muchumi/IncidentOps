@@ -23,6 +23,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         
         # Extract user's email and unique token identifier
+        
         email=payload.get("sub")
         token_id=payload.get("jti")
         
@@ -35,6 +36,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         
         if not isinstance(token_id, str) or not token_id.strip():
             raise credentials_exception
+        email=email.strip().lower()
     except JWTError:
         raise credentials_exception
     
