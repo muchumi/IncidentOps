@@ -11,7 +11,7 @@ from PIL import Image
 from api.db.database import get_db
 from api.core.security import hash_password, verify_password
 from api.auth import create_access_token, SECRET_KEY, ALGORITHM
-from api.schemas.user import UserCreate, UserResponse
+from api.schemas.user import UserCreate, UserResponse, UserRoleUpdate
 from api.schemas.TokenResponse import TokenResponse
 from api.dependencies import get_current_user, oauth2_scheme, require_admin
 from api.models.user import User
@@ -241,3 +241,85 @@ def user_logout(
     }
 
   
+
+# ADMINISTRATOR: Get all registered users
+@router.get(
+    "/",
+    response_model=list[UserResponse],
+    status_code=status.HTTP_200_OK
+)
+def get_all_users(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    return db.query(User).order_by(User.id.asc()).all()
+
+
+# ADMINISTRATOR: Get a specific user
+@router.get(
+    "/{user_id}",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK
+)
+def get_user_by_id(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    return user
+
+
+# ADMINISTRATOR: Update a user's role
+@router.patch("/{user_id}/role",response_model=UserResponse,status_code=status.HTTP_200_OK)
+def update_user_role(user_id: int,role_data: UserRoleUpdate,db: Session = Depends(get_db),current_user: User = Depends(require_admin)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    # Prevent administrators from changing their own role
+    if user.id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot change your own role."
+        )
+
+    # Prevent removal of the last administrator
+    if (
+        user.role == "ADMIN"
+        and role_data.role != "ADMIN"
+    ):
+        admin_count = db.query(User).filter(
+            User.role == "ADMIN"
+        ).count()
+
+        if admin_count <= 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot remove the last administrator."
+            )
+
+    user.role = role_data.role
+
+    try:
+        db.commit()
+        db.refresh(user)
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update user role."
+        )
+
+    return user
