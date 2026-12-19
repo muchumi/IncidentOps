@@ -76,6 +76,6 @@ require_admin = require_roles("ADMIN")
 require_it_support = require_roles("IT_SUPPORT")
 
 require_admin_or_it_support = require_roles(
-    "ADMIN",
+    "ADMINISTRATOR",
     "IT_SUPPORT"
 )
