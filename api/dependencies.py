@@ -57,8 +57,8 @@ def require_roles(*allowed_roles: str):
         current_user: User = Depends(get_current_user)
     ) -> User:
 
-        user_role = (current_user.role or "").upper()
-        roles = {role.upper() for role in allowed_roles}
+        user_role = (current_user.role or "").strip().upper()
+        roles = {role.strip().upper() for role in allowed_roles}
         if user_role not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
