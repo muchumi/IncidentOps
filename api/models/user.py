@@ -1,8 +1,14 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, CheckConstraint
 from api.db.database import Base
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('ADMINISTRATOR', 'IT_SUPPORT', 'USER')",
+            name="check_valid_user_role"  
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     first_name = Column(String, nullable=False)
