@@ -13,7 +13,7 @@ from api.core.security import hash_password, verify_password
 from api.auth import create_access_token, SECRET_KEY, ALGORITHM
 from api.schemas.user import UserCreate, UserResponse
 from api.schemas.TokenResponse import TokenResponse
-from api.dependencies import get_current_user, oauth2_scheme
+from api.dependencies import get_current_user, oauth2_scheme, require_admin
 from api.models.user import User
 from api.models.revokedToken import RevokedToken
 
@@ -45,7 +45,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User with this email already exists")
     # Hashing the password before storing it in the database
     hashed_password = hash_password(user.password.strip())
-    new_user=User(first_name=user.first_name.strip(), last_name=user.last_name.strip(), email=normalized_email, password=hashed_password)
+    new_user=User(first_name=user.first_name.strip(), last_name=user.last_name.strip(), email=normalized_email, password=hashed_password, role="USER")
     db.add(new_user)
     db.flush()
     db.commit()
