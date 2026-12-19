@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
-from typing import Optional
+from typing import Optional, Literal
 
 # Creating Pydantic models to validate request and response data
 
@@ -19,3 +19,7 @@ class UserResponse(BaseModel):
     profile_picture: Optional[str]=None
     # required to return SQLAlchemy models inform of JSON response
     model_config = ConfigDict(from_attributes=True)
+    
+# Request schema for administrative role updates    
+class UserRoleUpdate(BaseModel):
+    role: Literal["ADMINISTRATOR", "IT_SUPPORT", "USER"]
