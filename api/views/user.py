@@ -240,4 +240,4 @@ def user_logout(
         "message": f"{current_user.first_name}, you have been logged out successfully."
     }
 
-    
+  
