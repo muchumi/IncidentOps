@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, CheckConstraint
+from sqlalchemy import Column, Integer, String, text, CheckConstraint
 from api.db.database import Base
 
 class User(Base):
@@ -19,5 +19,6 @@ class User(Base):
     # User profile picture
     profile_picture=Column(String(255), nullable=True)
     #User role
-    role=Column(String(20), default="USER", nullable=False)
+    role=Column(String(20), default="USER", server_default=text("'USER'"), nullable=False)
+    
     
