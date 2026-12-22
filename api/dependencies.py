@@ -71,7 +71,7 @@ def require_roles(*allowed_roles: str):
 
 
 # Individual role dependencies
-require_admin = require_roles("ADMIN")
+require_admin = require_roles("ADMINISTRATOR")
 
 require_it_support = require_roles("IT_SUPPORT")
 
