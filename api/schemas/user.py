@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, field_validator
 from typing import Optional, Literal
 
 # Creating Pydantic models to validate request and response data
@@ -23,3 +23,9 @@ class UserResponse(BaseModel):
 # Request schema for administrative role updates    
 class UserRoleUpdate(BaseModel):
     role: Literal["ADMINISTRATOR", "IT_SUPPORT", "USER"]
+    @field_validator("role", mode="before")
+    @classmethod
+    def normalize_role(cls, value):
+        if isinstance(value, str):
+            return value.strip().upper()
+        return value
