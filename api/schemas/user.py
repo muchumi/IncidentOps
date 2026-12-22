@@ -17,6 +17,7 @@ class UserResponse(BaseModel):
     last_name: str
     email: EmailStr
     profile_picture: Optional[str]=None
+    role: Literal["ADMINISTRATOR", "IT_SUPPORT", "USER"]
     # required to return SQLAlchemy models inform of JSON response
     model_config = ConfigDict(from_attributes=True)
     
