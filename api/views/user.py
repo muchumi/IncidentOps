@@ -25,6 +25,9 @@ PROFILE_DIR.mkdir(parents=True, exist_ok=True)
 # Maximum upload size: 5 MB
 MAX_FILE_SIZE = 5 * 1024 * 1024
 
+# Maximum image dimensions
+MAX_IMAGE_DIMENSION = 4096
+
 # Supported image formats
 ALLOWED_FORMATS = {
     "JPEG": ".jpg",
@@ -89,7 +92,7 @@ def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(g
         image = Image.open(BytesIO(file_content))
         image.verify()
 
-        image_format = image.format
+        image_format = image.formatz
 
     except Exception:
         raise HTTPException(
