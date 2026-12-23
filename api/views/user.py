@@ -75,8 +75,12 @@ def read_current_user(current_user: User = Depends(get_current_user)):
     return current_user
       
 # Route / endpoint that allows users to update their profile picture
-@router.put("/me/profile-picture",status_code=status.HTTP_200_OK)
-def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+@router.put("/me/profile-picture", status_code=status.HTTP_200_OK)
+def update_profile_picture(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     # Read uploaded file
     file_content = file.file.read(MAX_FILE_SIZE + 1)
 
@@ -90,9 +94,11 @@ def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(g
     # Validate that the uploaded file is a genuine image
     try:
         image = Image.open(BytesIO(file_content))
-        image.verify()
 
-        image_format = image.formatz
+        image_format = image.format
+        image_width, image_height = image.size
+
+        image.verify()
 
     except Exception:
         raise HTTPException(
@@ -107,6 +113,16 @@ def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(g
             detail="Only JPEG, PNG and WEBP images are allowed"
         )
 
+    # Validate image dimensions
+    if (
+        image_width > MAX_IMAGE_DIMENSION
+        or image_height > MAX_IMAGE_DIMENSION
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image dimensions must not exceed 4096 x 4096"
+        )
+
     # Generate a unique filename
     file_extension = ALLOWED_FORMATS[image_format]
     filename = f"{uuid4().hex}{file_extension}"
@@ -115,23 +131,34 @@ def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(g
     file_path = PROFILE_DIR / filename
 
     try:
-        file_path.write_bytes(file_content)
+        # Reopen image after verification
+        with Image.open(BytesIO(file_content)) as image:
 
-        # Save image path in database
-        old_picture = current_user.profile_picture
-        current_user.profile_picture = (
-            f"/static/profile_pictures/{filename}"
-        )
+            # Convert JPEG images to RGB before saving
+            if image_format == "JPEG":
+                image = image.convert("RGB")
 
-        db.commit()
-        db.refresh(current_user)
+            # Re-encode and save the image
+            image.save(file_path, format=image_format)
+
+            # Save image path in database
+            old_picture = current_user.profile_picture
+            current_user.profile_picture = (
+                f"/static/profile_pictures/{filename}"
+            )
+
+            db.commit()
+            db.refresh(current_user)
 
     except Exception:
         db.rollback()
 
         # Remove newly uploaded image if database update fails
-        if file_path.exists():
-            file_path.unlink()
+        try:
+            if file_path.exists():
+                file_path.unlink()
+        except OSError:
+            pass
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -143,14 +170,16 @@ def update_profile_picture(file: UploadFile = File(...), db: Session = Depends(g
         old_filename = Path(old_picture).name
         old_file = PROFILE_DIR / old_filename
 
-        if old_file.parent == PROFILE_DIR and old_file.exists():
-            old_file.unlink()
+        if old_file.parent == PROFILE_DIR and old_file.is_file():
+            try:
+                old_file.unlink()
+            except OSError:
+                pass
 
     return {
         "message": "Profile picture updated successfully",
         "profile_picture": current_user.profile_picture
-    }
-    
+    }    
 
 # Endpoint that allows users to delete their profile picture
 @router.delete("/me/profile-picture", status_code=status.HTTP_200_OK)
