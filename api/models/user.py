@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, text, CheckConstraint
 from api.db.database import Base
 
+# User model
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (

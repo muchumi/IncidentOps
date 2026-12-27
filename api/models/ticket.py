@@ -4,6 +4,7 @@ from sqlalchemy.sql import func
 from api.db.database import Base
 from api.models.user import User
 
+# Ticket model
 class Ticket(Base):
     __tablename__ = "tickets"
     # Primary key
