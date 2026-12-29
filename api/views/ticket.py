@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.orm import Session
 from api.db.database import get_db
 from api.schemas.ticket import TicketCreate, TicketResponse
-from api.dependencies import get_current_user
+from api.dependencies import get_current_user, require_admin_or_it_support
 from api.models.user import User
 from api.models.ticket import Ticket
 
@@ -55,9 +55,9 @@ def delete_ticket(ticket_id:int, db:Session=Depends(get_db), current_user:User=D
     db.commit()
     return ticket_to_delete
 
-# Getting all tickets submitted by all users
+# Getting all tickets submitted by all users.This endpoint is restricted to admin and support staff only.
 @router.get("/all", response_model=list[TicketResponse])
-def get_all_tickets(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_all_tickets(db: Session = Depends(get_db), current_user: User = Depends(require_admin_or_it_support)):
     tickets = db.query(Ticket).order_by(Ticket.id.desc()).all()
     return tickets
 
