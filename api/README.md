@@ -8,7 +8,7 @@ The project provides a backend foundation for managing operational incidents and
 
 ## 📌 Project Overview
 
-IncidentOps provides an API service for handling incidents and operational support requests.
+IncidentOps provides an API service for handling technical incidents and operational support requests.
 
 The application is built around **FastAPI**, making it suitable for:
 
